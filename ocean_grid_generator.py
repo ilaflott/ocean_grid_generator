@@ -796,17 +796,21 @@ def write_nc(x,y,dx,dy,area,angle_dx,axis_units="degrees",fnam=None,format="NETC
     nxp = fout.createDimension("nxp", nxp)
     ny = fout.createDimension("ny", ny)
     nx = fout.createDimension("nx", nx)
-    string = fout.createDimension("string", 255)
-    tile = fout.createVariable("tile", "S1", ("string"))
+
     yv = fout.createVariable("y", "f8", ("nyp", "nxp"))
     xv = fout.createVariable("x", "f8", ("nyp", "nxp"))
     yv.units = "degrees"
     xv.units = "degrees"
     yv[:] = y
     xv[:] = x
-    stringvals = np.empty(1, "S" + repr(len(tile)))
-    stringvals[0] = "tile1"
-    tile[:] = nc.stringtochar(stringvals)
+
+    string = fout.createDimension("string", 255)
+    tile = fout.createVariable(varname="tile", datatype="S1", dimensions=("string"))
+
+    padded_string = "tile1".ljust(255)
+    char_list = list(padded_string)
+    tile[:] = char_list
+
     dyv = fout.createVariable("dy", "f8", ("ny", "nxp"))
     dyv.units = "meters"
     dyv[:] = dy
